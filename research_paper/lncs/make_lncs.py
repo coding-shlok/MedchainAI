@@ -164,7 +164,7 @@ def image_xml(path, wpx, hpx, idx):
 
 # ---------------- build body
 TITLE = "MedChain AI: Federated Skin-Lesion Classification with Update-Trust Scoring and Auditable Provenance for Smart Healthcare"
-KEYWORDS = "Federated learning, Smart healthcare, Skin lesion classification, Decision support, Byzantine robustness, Differential privacy, Blockchain."
+KEYWORDS = "Federated learning, Smart healthcare, Skin lesion classification, Decision support, Byzantine robustness, Blockchain, Auditability."
 parts = []
 parts.append(para("papertitle", run(TITLE)))
 authors = ["Shlok Shah", "Rajvi Mahidhar", "Chahak Daga", "Shakila Shaikh", "Deepti Reddy"]
