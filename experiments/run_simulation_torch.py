@@ -130,6 +130,22 @@ def main():
     (out / "partition_report.json").write_text(
         json.dumps(partition_report(parts, train_labels, num_classes), indent=2))
 
+    # Save the final global model and its held-out predictions so clinical metrics
+    # (sensitivity, specificity, AUC) and saliency maps can be computed afterwards.
+    import torch
+    set_state(eval_model, server.state, device)
+    eval_model.eval()
+    probs, labels = [], []
+    with torch.no_grad():
+        loader = torch.utils.data.DataLoader(val_ds, batch_size=torch_cfg.batch_size, shuffle=False,
+                                             num_workers=torch_cfg.num_workers)
+        for xb, yb in loader:
+            probs.append(torch.softmax(eval_model(xb.to(device)), dim=1).cpu().numpy())
+            labels.append(yb.numpy())
+    np.save(out / "val_probs.npy", np.concatenate(probs))
+    np.save(out / "val_labels.npy", np.concatenate(labels))
+    np.savez_compressed(out / "final_state.npz", **server.state)
+
     if malicious:
         final = server.ledger.detection_metrics(malicious)
         cumulative = server.ledger.cumulative_detection_metrics(malicious)

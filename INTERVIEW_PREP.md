@@ -13,7 +13,7 @@ You're ready. Here's what to have on hand and how to talk about your work.
 2. **Blockchain ledger** — every round's decision (which updates accepted, which rejected, what the new model is) gets hashed and linked, so any outsider can verify what happened without trusting anyone.
 3. **Independent audit** — I implemented five explicit integrity checks that run offline: hash integrity, lineage continuity, submission validity, weight conservation, and reputation replay.
 
-**Results:** 80.6% accuracy on ISIC 2019 (a real, imbalanced dermoscopy dataset), 100% detection of poisoning attacks, and measured gas costs that prove the blockchain layer is actually deployable, not just a theoretical idea.
+**Results:** 80.6% accuracy on ISIC 2019 (a real, imbalanced dermoscopy dataset), poisoning detection on a synthetic benchmark (recall 1.00 over 5 seeds, precision 0.74), and measured gas costs that prove the blockchain layer is actually deployable, not just a theoretical idea.
 
 ---
 
@@ -23,7 +23,7 @@ You're ready. Here's what to have on hand and how to talk about your work.
 |--------|-------|----------------|
 | Accuracy (binary) | 80.6% | Strong for federated, non-IID setting |
 | Macro-F1 | 0.778 | Shows minority class (melanoma) isn't forgotten |
-| Poisoning detection recall | 100% | All attackers caught |
+| Poisoning detection recall (synthetic, 5 seeds) | 1.00 ± 0.00 | Precision 0.74 ± 0.16; not more accurate than FedAvg |
 | Poisoning detection precision | 60% | Some false positives (rare-case-mix confusion) |
 | Gas per hospital per round | ~188k | Deployable; typical blocks are 60M gas |
 | Honest reputation | ~0.9 | High and stable |
@@ -34,7 +34,7 @@ You're ready. Here's what to have on hand and how to talk about your work.
 ## Three Gaps Your Work Closes
 
 **Gap 1:** Most federated medical-imaging papers test only on honest cohorts. "I don't know how the defence handles a real attacker."
-- **Your answer:** "I validated the Byzantine mechanism against a known attacker on a synthetic benchmark, achieving 100% cumulative recall."
+- **Your answer:** "I validated the Byzantine mechanism against a known attacker on a synthetic benchmark, achieving cumulative recall of 1.00 over five seeds, with precision 0.74; it did not improve accuracy over FedAvg."
 
 **Gap 2:** Byzantine defences are usually tested on generic FL data or MNIST-like problems. "Does it work on real, imbalanced medical data?"
 - **Your answer:** "Yes — I ran it on ISIC 2019 with Dirichlet(α=0.5) partitioning, which produces realistic hospital-to-hospital variance. Some hospitals see 57% malignant, others 99%. The reputation mechanism still separates honest from malicious."

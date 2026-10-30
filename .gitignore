@@ -71,3 +71,12 @@ Dataset_large/
 
 # Model blobs written by runs (regenerable)
 results/**/cas/
+
+# Saved model weights from reruns
+results/**/final_state.npz
+Dataset/
+.claude/
+research_paper/lncs/_work/
+research_paper/lncs/node_modules/
+demo_output/work/
+demo_output/hardhat_node.log

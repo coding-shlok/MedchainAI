@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedChain AI Live Chain</title>
+<style>
+:root{--bg:#0b1220;--panel:#121c30;--panel2:#18243d;--line:#26365a;--txt:#e6edf7;--mut:#8fa3c4;--teal:#2dd4bf;--coral:#fb7185;--amber:#fbbf24;--blue:#60a5fa;--ok:#34d399}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{padding:28px 32px 8px}
+h1{margin:0;font-size:26px;letter-spacing:.2px}
+h1 span{color:var(--teal)}
+.sub{color:var(--mut);margin-top:4px}
+main{padding:8px 32px 48px;max-width:1280px;margin:0 auto}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-top:18px}
+h2{margin:0 0 4px;font-size:18px}
+.lead{color:var(--mut);margin:0 0 14px;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:16px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tile b{display:block;font-size:26px;color:var(--teal)}
+.tile small{color:var(--mut)}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.step{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px}
+.step i{font-style:normal;color:var(--teal);margin-right:6px}
+.chainwrap{overflow-x:auto;padding:6px 2px 14px}
+.chain{display:flex;align-items:stretch;gap:0;min-width:max-content}
+.block{width:230px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;opacity:0;transform:translateY(14px);animation:rise .5s forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.block h3{margin:0 0 6px;font-size:15px}
+.block h3 small{color:var(--mut);font-weight:400;margin-left:6px}
+.hash{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--blue);word-break:break-all}
+.lbl{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin-top:8px}
+.link{display:flex;align-items:center;width:46px;justify-content:center;color:var(--teal);font-size:12px;opacity:0;animation:rise .5s forwards}
+.link svg{width:46px;height:20px}
+.chip{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;margin:2px 3px 0 0}
+.ok{background:rgba(52,211,153,.16);color:var(--ok);border:1px solid rgba(52,211,153,.4)}
+.bad{background:rgba(251,113,133,.16);color:var(--coral);border:1px solid rgba(251,113,133,.45)}
+button{background:var(--teal);color:#042f2a;border:0;border-radius:9px;padding:8px 14px;font-weight:600;cursor:pointer;font-size:14px}
+button.alt{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+button.danger{background:var(--coral);color:#3b0710}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+svg text{fill:var(--mut);font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px;font-size:13px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bar{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}
+.bar span.n{width:150px;color:var(--mut)}
+.bar .t{flex:1;background:var(--panel2);border-radius:6px;height:16px;overflow:hidden}
+.bar .t div{height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));border-radius:6px;width:0;transition:width 1s}
+.bar b{width:130px;text-align:right;font-variant-numeric:tabular-nums}
+.check{display:flex;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+.check .id{font-weight:700;width:34px}
+.check .d{flex:1}
+.check .d small{display:block;color:var(--mut)}
+.badge{border-radius:8px;padding:3px 10px;font-weight:700;font-size:12px}
+.badge.pass{background:rgba(52,211,153,.18);color:var(--ok)}
+.badge.fail{background:rgba(251,113,133,.2);color:var(--coral)}
+.msg{background:#2a1520;border:1px solid #6b2a3b;color:#ffb3c0;border-radius:10px;padding:10px 14px;margin-top:10px;font:12.5px ui-monospace,Menlo,Consolas,monospace;word-break:break-word}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.addr{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--mut)}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:8px 0 16px}
+.fbox{flex:1 1 190px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;position:relative}
+.fbox b{display:block;font-size:14px;margin-bottom:2px}
+.fbox small{color:var(--mut);display:block}
+.fbox .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.6px;border-radius:6px;padding:1px 7px;margin-bottom:6px}
+.tag.off{background:rgba(251,191,36,.16);color:var(--amber);border:1px solid rgba(251,191,36,.4)}
+.tag.on{background:rgba(45,212,191,.16);color:var(--teal);border:1px solid rgba(45,212,191,.4)}
+.farrow{align-self:center;color:var(--teal);font-size:22px}
+.brain{width:100%}
+.brain td,.brain th{padding:7px 8px;font-size:13px}
+.mini{position:relative;height:12px;background:var(--panel2);border-radius:6px;min-width:120px;overflow:hidden}
+.mini div{height:100%;border-radius:6px;transition:width .5s}
+.mini .cut{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--amber)}
+.val{font-variant-numeric:tabular-nums;color:var(--mut);font-size:12px;margin-left:6px}
+.formula{background:#0e1a2e;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:13px ui-monospace,Menlo,Consolas,monospace;color:#cfe3ff;margin:10px 0}
+input[type=range]{width:260px;accent-color:#2dd4bf}
+footer{color:var(--mut);font-size:12px;text-align:center;margin-top:26px}
+</style>
+</head>
+<body>
+<header>
+  <h1>MedChain AI <span>on a live blockchain</span></h1>
+  <div class="sub">Ten hospitals train one skin-cancer model; three of them attack. Every round is written to Ethereum smart contracts. Nothing on this page is mocked.</div>
+  <div class="tiles" id="tiles"></div>
+</header>
+<main>
+
+<section>
+  <h2>1. What happens in every round</h2>
+  <p class="lead">Each step below is a signed transaction on the chain (steps 4 to 8) or happens off-chain (steps 1 to 3).</p>
+  <div class="steps">
+    <div class="step"><i>1</i>Hospitals train locally</div>
+    <div class="step"><i>2</i>Updates are scored for trust</div>
+    <div class="step"><i>3</i>Model files stored by hash (off-chain)</div>
+    <div class="step"><i>4</i>startRound</div>
+    <div class="step"><i>5</i>submitUpdate (hash only)</div>
+    <div class="step"><i>6</i>updateReputation + slash</div>
+    <div class="step"><i>7</i>finalizeRound (weights must sum to 1)</div>
+    <div class="step"><i>8</i>distributeRewards</div>
+  </div>
+</section>
+
+<section>
+  <h2>2. The Python brain: how hospitals are judged (off-chain)</h2>
+  <p class="lead">This is the heavy lifting. It runs on the server in Python (<b>reputation.py</b>, <b>aggregation.py</b>, <b>server.py</b>). The blockchain never analyses anything: it only receives the verdict and enforces it.</p>
+  <div class="flow">
+    <div class="fbox"><span class="tag off">OFF-CHAIN · PYTHON</span><b>1. Collect updates</b><small>Each hospital trains on its own images and sends back only its weight changes.</small></div>
+    <div class="farrow">➜</div>
+    <div class="fbox"><span class="tag off">OFF-CHAIN · reputation.py</span><b>2. Judge each hospital</b><small>Compare every update with the group median. Score direction and size, then update a running trust value.</small></div>
+    <div class="farrow">➜</div>
+    <div class="fbox"><span class="tag off">OFF-CHAIN · aggregation.py</span><b>3. Combine</b><small>Average the trusted updates into the new global model. Untrusted hospitals are skipped.</small></div>
+    <div class="farrow">➜</div>
+    <div class="fbox"><span class="tag on">ON-CHAIN · server.py → contracts</span><b>4. Record and enforce</b><small>Write trust and accept/reject to the contracts; slash the stake of hospitals that stay untrusted.</small></div>
+  </div>
+  <div class="row"><b>Look inside a round:</b>
+    <input type="range" id="brainround" min="0" value="0" oninput="drawBrain(+this.value)"><span id="brainlbl"></span></div>
+  <table class="brain" id="brain"><thead><tr><th>Hospital</th><th>Agrees with the group? <small>(cosine)</small></th><th>Update size vs median</th><th>Score this round</th><th>Trust now <small>(| = cutoff)</small></th><th>Verdict</th></tr></thead><tbody></tbody></table>
+  <div class="formula" id="formula"></div>
+  <p class="lead" style="margin:6px 0 0">In words: an update that points the same way as the group and has a normal size scores high. A poisoned update points the other way, so its cosine is negative or low and its score collapses. Trust is a running average, so one bad round hurts a little and repeated bad rounds sink a hospital below the cutoff.</p>
+</section>
+
+<section>
+  <div class="row"><div><h2>3. The ledger: every round is linked to the one before it</h2>
+  <p class="lead" style="margin:0">Each block stores the model's fingerprint (hash) and its parent's. Change history anywhere and the links break.</p></div>
+  <div style="margin-left:auto"><button class="alt" onclick="renderChain()">Replay</button></div></div>
+  <div class="chainwrap"><div class="chain" id="chain"></div></div>
+  <div class="legend"><span><i style="background:var(--ok)"></i>hospital accepted</span><span><i style="background:var(--coral)"></i>hospital rejected (not trusted this round)</span></div>
+</section>
+
+<section>
+  <h2>4. Trust over time</h2>
+  <p class="lead" id="trustlead"></p>
+  <svg id="trust" viewBox="0 0 900 300" width="100%"></svg>
+  <div class="legend" id="trustlegend"></div>
+</section>
+
+<div class="grid2">
+<section>
+  <h2>5. What it costs (gas per transaction)</h2>
+  <p class="lead">Only 32-byte fingerprints go on-chain, never model weights, so cost does not grow with model size.</p>
+  <div id="gas"></div>
+</section>
+<section>
+  <h2>6. Independent audit</h2>
+  <p class="lead">An auditor that trusts nobody rebuilds the history from the chain's event log and checks five properties.</p>
+  <div id="checks"></div>
+  <div class="row" style="margin-top:12px">
+    <button class="danger" id="tbtn" onclick="tamper()">Tamper with a stored model</button>
+    <button class="alt" id="rbtn" onclick="restore()" style="display:none">Restore the file</button>
+  </div>
+  <div id="tmsg"></div>
+</section>
+</div>
+
+<section>
+  <h2>7. Attacking the smart contracts</h2>
+  <p class="lead">These calls were sent to the real contracts. The chain itself refuses them.</p>
+  <table id="attempts"><thead><tr><th>Attack</th><th>Outcome</th></tr></thead><tbody></tbody></table>
+</section>
+
+<section>
+  <h2>8. Who took part</h2>
+  <table id="hosp"><thead><tr><th>Hospital</th><th>Images</th><th>Blockchain address</th><th>Status at the end</th></tr></thead><tbody></tbody></table>
+</section>
+
+<footer id="foot"></footer>
+</main>
+
+<script>
+const D = /*__DATA__*/null;
+const $ = id => document.getElementById(id);
+const short = h => h && h.length > 14 ? h.slice(0,8) + "…" + h.slice(-6) : h;
+const COLORS = ["#60a5fa","#34d399","#fbbf24","#fb7185","#c084fc"];
+const hospColor = {}; let ai=0, hi=0; const REDS=["#fb7185","#f43f5e","#fda4af"], OKS=["#60a5fa","#34d399","#fbbf24","#c084fc","#2dd4bf","#93c5fd","#a7f3d0"];
+D.hospitals.forEach(h=>{hospColor[h.id] = h.attacker ? REDS[ai++%3] : OKS[hi++%7];});
+
+// tiles
+const tl = [["Blocks mined", D.chain.block_height],["Transactions sent", D.chain.transactions],
+            ["Rounds finalised", D.rounds.length],["Smart contracts", 3]];
+$("tiles").innerHTML = tl.map(t=>`<div class="tile"><b>${t[1]}</b><small>${t[0]}</small></div>`).join("");
+
+// chain
+function renderChain(){
+  const el = $("chain"); el.innerHTML = "";
+  D.rounds.forEach((r,i)=>{
+    if(i>0){
+      const l = document.createElement("div"); l.className="link"; l.style.animationDelay=(i*0.35-0.17)+"s";
+      l.innerHTML = '<svg viewBox="0 0 46 20"><path d="M2 10 H38 M32 4 L40 10 L32 16" stroke="#2dd4bf" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+      el.appendChild(l);
+    }
+    const b = document.createElement("div"); b.className="block"; b.style.animationDelay=(i*0.35)+"s";
+    const linkOk = i===0 || r.parent === D.rounds[i-1].hash;
+    b.innerHTML = `<h3>Round ${r.index}<small>block ${r.block}</small></h3>
+      <div class="lbl">model fingerprint</div><div class="hash" title="${r.hash}">${short(r.hash)}</div>
+      <div class="lbl">parent fingerprint ${linkOk ? "✓ matches" : "✗ MISMATCH"}</div><div class="hash" title="${r.parent}">${i===0 ? "genesis (none)" : short(r.parent)}</div>
+      <div class="lbl">accuracy</div><div>${(r.accuracy*100).toFixed(1)}%</div>
+      <div class="lbl">hospitals</div><div>${r.accepted.map(h=>`<span class="chip ok" title="weight ${(r.weights[h]/100).toFixed(1)}%">${h.replace("hospital_","H")}</span>`).join("")}${r.rejected.map(h=>`<span class="chip bad">${h.replace("hospital_","H")} ✗</span>`).join("")}</div>`;
+    el.appendChild(b);
+  });
+}
+renderChain();
+
+
+// python brain
+(function(){
+  const sl=$("brainround"); sl.max=D.scoring.length-1; sl.value=1<D.scoring.length?1:0;
+  const beta=D.beta, a=D.alpha_cos;
+  $("formula").innerHTML = `score = (direction score) ^ ${a} × (size score) ^ ${(1-a).toFixed(1)}<br>trust = ${beta} × old trust + ${(1-beta).toFixed(1)} × score<br>cutoff = median(trust) − 1.5 × spread(trust)   (moves with the group)`;
+  window.drawBrain=function(r){
+    const row=D.scoring[r]; $("brainlbl").textContent=` Round ${row.round}   ·   trust cutoff ${row.cutoff.toFixed(2)}`;
+    const body=$("brain").querySelector("tbody"); body.innerHTML="";
+    D.hospitals.forEach(h=>{
+      const v=row.hospitals[h.id]; const tr=document.createElement("tr");
+      if(!v){ tr.innerHTML=`<td><span class="chip ${h.attacker?"bad":"ok"}">${h.id.replace("hospital_","H")}</span></td><td colspan="5" class="addr">no update: banned earlier, stake burned</td>`; body.appendChild(tr); return; }
+      const cw=Math.max(0,v.cosine)*100, neg=v.cosine<0.2;
+      tr.innerHTML=`<td><span class="chip ${h.attacker?"bad":"ok"}">${h.id.replace("hospital_","H")}</span>${h.attacker?'<span class="val">attacker</span>':""}</td>
+        <td><div class="mini"><div style="width:${cw}%;background:${neg?"var(--coral)":"var(--teal)"}"></div></div><span class="val">${v.cosine.toFixed(2)}</span></td>
+        <td><span class="val" style="margin:0">${v.ratio.toFixed(2)}×</span></td>
+        <td><div class="mini"><div style="width:${v.score*100}%;background:${v.score<0.25?"var(--coral)":"var(--blue)"}"></div></div><span class="val">${v.score.toFixed(2)}</span></td>
+        <td><div class="mini"><div style="width:${v.trust*100}%;background:${v.trust<row.cutoff?"var(--coral)":"var(--ok)"}"></div><span class="cut" style="left:${row.cutoff*100}%"></span></div><span class="val">${v.trust.toFixed(2)}</span></td>
+        <td><span class="chip ${v.accepted?"ok":"bad"}">${v.accepted?"accepted":"rejected"}</span></td>`;
+      body.appendChild(tr);
+    });
+  };
+  drawBrain(+sl.value);
+})();
+
+// trust chart
+(function(){
+  const W=900,H=300,L=44,R=14,T=14,B=30, svg=$("trust"), n=D.rounds.length;
+  const x=i=>L+(W-L-R)*(n===1?0:i/(n-1)), y=v=>T+(H-T-B)*(1-v);
+  let s="";
+  for(let g=0;g<=4;g++){const v=g/4; s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#26365a" stroke-width="1"/><text x="6" y="${y(v)+4}">${v.toFixed(2)}</text>`;}
+  for(let i=0;i<n;i++) s+=`<text x="${x(i)-3}" y="${H-8}">${i}</text>`;
+  s+=`<text x="${W/2-40}" y="${H}" >federated round</text>`;
+  const ax=x(D.attack_from_round);
+  s+=`<line x1="${ax}" x2="${ax}" y1="${T}" y2="${H-B}" stroke="#fbbf24" stroke-dasharray="5 4"/><text x="${ax+5}" y="${T+10}" style="fill:#fbbf24">attack ${D.attack_from_round===0?"present from round 0":"starts"}</text>`;
+  D.hospitals.forEach(h=>{
+    const ser = D.reputation[h.id]; let d="", started=false;
+    ser.forEach((v,i)=>{ if(v===null||v===undefined) return; d += (started?" L":"M")+x(i)+" "+y(v); started=true; });
+    s+=`<path d="${d}" fill="none" stroke="${hospColor[h.id]}" stroke-width="${h.attacker?3:2}" stroke-linejoin="round"/>`;
+  });
+  svg.innerHTML=s;
+  $("trustlegend").innerHTML = D.hospitals.map(h=>`<span><i style="background:${hospColor[h.id]}"></i>${h.id}${h.attacker?" (attacker)":""}</span>`).join("");
+  const atk = D.hospitals.filter(h=>h.attacker).map(h=>h.id.replace("hospital_","H")).join(", ");
+  $("trustlead").textContent = `Each hospital has a trust score between 0 and 1, updated every round. Hospitals ${atk} (red) send poisoned updates; their scores collapse while honest hospitals stay steady.`;
+})();
+
+// gas
+(function(){
+  const names={registerParticipant:"register hospital",startRound:"start round",submitUpdate:"submit update",updateReputation:"update reputation",finalizeRound:"finalize round",distributeRewards:"distribute rewards",slash:"slash stake"};
+  const items=Object.entries(D.gas).sort((a,b)=>b[1].mean-a[1].mean), max=Math.max(...items.map(i=>i[1].mean));
+  $("gas").innerHTML=items.map(([k,v])=>`<div class="bar"><span class="n">${names[k]||k}</span><div class="t"><div data-w="${(v.mean/max*100).toFixed(1)}"></div></div><b>${v.mean.toLocaleString()} gas</b></div>`).join("");
+  setTimeout(()=>document.querySelectorAll("#gas .t div").forEach(e=>e.style.width=e.dataset.w+"%"),150);
+})();
+
+// audit
+const CHECKS=[["C1","Hash integrity","Every stored model still matches the fingerprint written on-chain"],
+["C2","Lineage continuity","Each round's parent equals the previous round's model"],
+["C3","Submission validity","Every accepted hospital really submitted in that round"],
+["C4","Weight conservation","Accepted weights add up to 1, so nobody was silently favoured"],
+["C5","Reputation replay","Recomputing trust from the logged scores reproduces what was published"]];
+let tampered=false;
+function drawChecks(){
+  const A=D.audit;
+  const failed = tampered ? new Set(A.tampered.messages.map(m=>m.slice(0,2))) : new Set();
+  $("checks").innerHTML = CHECKS.map(c=>{const f=failed.has(c[0]);
+    return `<div class="check"><div class="id">${c[0]}</div><div class="d">${c[1]}<small>${c[2]}</small></div><span class="badge ${f?"fail":"pass"}">${f?"FAIL":"PASS"}</span></div>`}).join("")
+    + `<div class="lbl" style="margin-top:6px">verifyLineage() on the contract: <b style="color:var(--ok)">${A.lineage_ok}</b> &nbsp;·&nbsp; ${A.rounds_checked} rounds checked, ${A.artifacts_verified} stored models re-hashed</div>`;
+  $("tmsg").innerHTML = tampered ? A.tampered.messages.map(m=>`<div class="msg">${m}</div>`).join("") + `<div class="lbl">The blockchain record was never touched. The auditor caught the change by re-hashing the stored file.</div>` : "";
+  $("tbtn").style.display = tampered ? "none":"";
+  $("rbtn").style.display = tampered ? "":"none";
+}
+function tamper(){tampered=true;drawChecks();}
+function restore(){tampered=false;drawChecks();}
+drawChecks();
+
+// attempts
+$("attempts").querySelector("tbody").innerHTML = D.attempts.map(a=>`<tr><td>${a.attack}</td><td><span class="badge ${a.blocked?"pass":"fail"}">${a.blocked?"BLOCKED":"ALLOWED"}</span> <span class="addr">${a.result.replace("REJECTED: ","contract says: ")}</span></td></tr>`).join("");
+
+// hospitals
+$("hosp").querySelector("tbody").innerHTML = D.hospitals.map(h=>`<tr><td><span class="chip ${h.attacker?"bad":"ok"}">${h.id}</span></td><td>${h.samples.toLocaleString()}</td><td class="addr">${h.address}</td><td>${h.active?'<span class="badge pass">active</span>':'<span class="badge fail">banned (stake burned)</span>'}</td></tr>`).join("");
+
+$("foot").textContent = `Generated ${D.generated} from a real local Hardhat chain (chain id ${D.chain.chain_id}). ParticipantRegistry ${D.chain.contracts.ParticipantRegistry} · FLOrchestrator ${D.chain.contracts.FLOrchestrator} · IncentiveToken ${D.chain.contracts.IncentiveToken}`;
+</script>
+</body>
+</html>

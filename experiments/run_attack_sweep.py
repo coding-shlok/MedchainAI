@@ -35,7 +35,7 @@ ATTACKS = ["none", "sign_flip", "scaling", "inner_product", "colluding", "reputa
 MALICIOUS_FRACTIONS = [0.0, 0.1, 0.2, 0.3, 0.4]
 
 
-def run_cell(ds, parts, aggregator, attack_name, mal_fraction, seed, num_rounds, results_dir):
+def run_cell(ds, parts, aggregator, attack_name, mal_fraction, seed, num_rounds, results_dir, beta=0.7):
     malicious = select_malicious(sorted(parts.keys()), mal_fraction, seed=seed) \
         if attack_name != "none" else []
     mlp_cfg = MLPConfig(input_dim=ds.input_dim, num_classes=ds.num_classes,
@@ -50,7 +50,7 @@ def run_cell(ds, parts, aggregator, attack_name, mal_fraction, seed, num_rounds,
 
     sim = SimulationConfig(
         num_rounds=num_rounds, aggregator=aggregator, aggregator_kwargs=kwargs,
-        reputation=ReputationConfig(beta=0.7), dp=DPConfig(enabled=False),
+        reputation=ReputationConfig(beta=beta), dp=DPConfig(enabled=False),
         attack_name=attack_name if attack_name != "none" else "none",
         malicious=malicious, seed=seed,
         results_dir=str(Path(results_dir) / f"{aggregator}_{attack_name}_{mal_fraction}"))

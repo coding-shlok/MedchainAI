@@ -40,6 +40,8 @@ def main():
     ap.add_argument("--num-workers", type=int, default=2)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--results-dir", default="results/centralized_ceiling")
+    ap.add_argument("--binary", action="store_true", help="malignant vs benign labels")
+    ap.add_argument("--no-sampler", action="store_true", help="plain shuffling instead of class-balanced oversampling")
     args = ap.parse_args()
 
     import math
@@ -51,7 +53,7 @@ def main():
     print(f"device: {device}")
 
     train_ds, val_ds, train_labels, num_classes = isic2019_torch_datasets(
-        root=args.root, image_size=args.image_size, seed=args.seed)
+        root=args.root, image_size=args.image_size, seed=args.seed, binary=args.binary)
     train_labels = np.asarray(train_labels)
     print(f"dataset: isic2019 | train={len(train_ds)} val={len(val_ds)} classes={num_classes}")
 
@@ -63,8 +65,12 @@ def main():
     per_sample_weight = (1.0 / counts)[train_labels]
     sampler = WeightedRandomSampler(torch.as_tensor(per_sample_weight, dtype=torch.double),
                                     num_samples=len(train_labels), replacement=True)
-    loader = DataLoader(train_ds, batch_size=args.batch_size, sampler=sampler,
-                        num_workers=args.num_workers, drop_last=False)
+    if args.no_sampler:
+        loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True,
+                            num_workers=args.num_workers, drop_last=False)
+    else:
+        loader = DataLoader(train_ds, batch_size=args.batch_size, sampler=sampler,
+                            num_workers=args.num_workers, drop_last=False)
 
     opt = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=1e-4)
     loss_fn = torch.nn.CrossEntropyLoss(weight=class_weights)
@@ -94,6 +100,16 @@ def main():
     out = Path(args.results_dir)
     out.mkdir(parents=True, exist_ok=True)
     (out / "history.json").write_text(json.dumps(history, indent=2))
+    model.eval()
+    probs, labels = [], []
+    with torch.no_grad():
+        for xb, yb in DataLoader(val_ds, batch_size=args.batch_size, shuffle=False,
+                                 num_workers=args.num_workers):
+            probs.append(torch.softmax(model(xb.to(device)), dim=1).cpu().numpy())
+            labels.append(yb.numpy())
+    np.save(out / "val_probs.npy", np.concatenate(probs))
+    np.save(out / "val_labels.npy", np.concatenate(labels))
+    np.savez_compressed(out / "final_state.npz", **{k: v.detach().cpu().numpy() for k, v in model.state_dict().items()})
     print(f"\nfinal accuracy: {history[-1]['accuracy']:.4f} | macro-F1: {history[-1]['macro_f1']:.4f}")
     print(f"results written to {out}")
 

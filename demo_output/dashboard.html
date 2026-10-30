@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedChain AI Live Chain</title>
+<style>
+:root{--bg:#0b1220;--panel:#121c30;--panel2:#18243d;--line:#26365a;--txt:#e6edf7;--mut:#8fa3c4;--teal:#2dd4bf;--coral:#fb7185;--amber:#fbbf24;--blue:#60a5fa;--ok:#34d399}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{padding:28px 32px 8px}
+h1{margin:0;font-size:26px;letter-spacing:.2px}
+h1 span{color:var(--teal)}
+.sub{color:var(--mut);margin-top:4px}
+main{padding:8px 32px 48px;max-width:1280px;margin:0 auto}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-top:18px}
+h2{margin:0 0 4px;font-size:18px}
+.lead{color:var(--mut);margin:0 0 14px;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:16px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tile b{display:block;font-size:26px;color:var(--teal)}
+.tile small{color:var(--mut)}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.step{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px}
+.step i{font-style:normal;color:var(--teal);margin-right:6px}
+.chainwrap{overflow-x:auto;padding:6px 2px 14px}
+.chain{display:flex;align-items:stretch;gap:0;min-width:max-content}
+.block{width:230px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;opacity:0;transform:translateY(14px);animation:rise .5s forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.block h3{margin:0 0 6px;font-size:15px}
+.block h3 small{color:var(--mut);font-weight:400;margin-left:6px}
+.hash{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--blue);word-break:break-all}
+.lbl{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin-top:8px}
+.link{display:flex;align-items:center;width:46px;justify-content:center;color:var(--teal);font-size:12px;opacity:0;animation:rise .5s forwards}
+.link svg{width:46px;height:20px}
+.chip{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;margin:2px 3px 0 0}
+.ok{background:rgba(52,211,153,.16);color:var(--ok);border:1px solid rgba(52,211,153,.4)}
+.bad{background:rgba(251,113,133,.16);color:var(--coral);border:1px solid rgba(251,113,133,.45)}
+button{background:var(--teal);color:#042f2a;border:0;border-radius:9px;padding:8px 14px;font-weight:600;cursor:pointer;font-size:14px}
+button.alt{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+button.danger{background:var(--coral);color:#3b0710}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+svg text{fill:var(--mut);font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px;font-size:13px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bar{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}
+.bar span.n{width:150px;color:var(--mut)}
+.bar .t{flex:1;background:var(--panel2);border-radius:6px;height:16px;overflow:hidden}
+.bar .t div{height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));border-radius:6px;width:0;transition:width 1s}
+.bar b{width:130px;text-align:right;font-variant-numeric:tabular-nums}
+.check{display:flex;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+.check .id{font-weight:700;width:34px}
+.check .d{flex:1}
+.check .d small{display:block;color:var(--mut)}
+.badge{border-radius:8px;padding:3px 10px;font-weight:700;font-size:12px}
+.badge.pass{background:rgba(52,211,153,.18);color:var(--ok)}
+.badge.fail{background:rgba(251,113,133,.2);color:var(--coral)}
+.msg{background:#2a1520;border:1px solid #6b2a3b;color:#ffb3c0;border-radius:10px;padding:10px 14px;margin-top:10px;font:12.5px ui-monospace,Menlo,Consolas,monospace;word-break:break-word}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.addr{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--mut)}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:8px 0 16px}
+.fbox{flex:1 1 190px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;position:relative}
+.fbox b{display:block;font-size:14px;margin-bottom:2px}
+.fbox small{color:var(--mut);display:block}
+.fbox .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.6px;border-radius:6px;padding:1px 7px;margin-bottom:6px}
+.tag.off{background:rgba(251,191,36,.16);color:var(--amber);border:1px solid rgba(251,191,36,.4)}
+.tag.on{background:rgba(45,212,191,.16);color:var(--teal);border:1px solid rgba(45,212,191,.4)}
+.farrow{align-self:center;color:var(--teal);font-size:22px}
+.brain{width:100%}
+.brain td,.brain th{padding:7px 8px;font-size:13px}
+.mini{position:relative;height:12px;background:var(--panel2);border-radius:6px;min-width:120px;overflow:hidden}
+.mini div{height:100%;border-radius:6px;transition:width .5s}
+.mini .cut{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--amber)}
+.val{font-variant-numeric:tabular-nums;color:var(--mut);font-size:12px;margin-left:6px}
+.formula{background:#0e1a2e;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:13px ui-monospace,Menlo,Consolas,monospace;color:#cfe3ff;margin:10px 0}
+input[type=range]{width:260px;accent-color:#2dd4bf}
+footer{color:var(--mut);font-size:12px;text-align:center;margin-top:26px}
+</style>
+</head>
+<body>
+<header>
+  <h1>MedChain AI <span>on a live blockchain</span></h1>
+  <div class="sub">Ten hospitals train one skin-cancer model; three of them attack. Every round is written to Ethereum smart contracts. Nothing on this page is mocked.</div>
+  <div class="tiles" id="tiles"></div>
+</header>
+<main>
+
+<section>
+  <h2>1. What happens in every round</h2>
+  <p class="lead">Each step below is a signed transaction on the chain (steps 4 to 8) or happens off-chain (steps 1 to 3).</p>
+  <div class="steps">
+    <div class="step"><i>1</i>Hospitals train locally</div>
+    <div class="step"><i>2</i>Updates are scored for trust</div>
+    <div class="step"><i>3</i>Model files stored by hash (off-chain)</div>
+    <div class="step"><i>4</i>startRound</div>
+    <div class="step"><i>5</i>submitUpdate (hash only)</div>
+    <div class="step"><i>6</i>updateReputation + slash</div>
+    <div class="step"><i>7</i>finalizeRound (weights must sum to 1)</div>
+    <div class="step"><i>8</i>distributeRewards</div>
+  </div>
+</section>
+
+<section>
+  <h2>2. The Python brain: how hospitals are judged (off-chain)</h2>
+  <p class="lead">This is the heavy lifting. It runs on the server in Python (<b>reputation.py</b>, <b>aggregation.py</b>, <b>server.py</b>). The blockchain never analyses anything: it only receives the verdict and enforces it.</p>
+  <div class="flow">
+    <div class="fbox"><span class="tag off">OFF-CHAIN · PYTHON</span><b>1. Collect updates</b><small>Each hospital trains on its own images and sends back only its weight changes.</small></div>
+    <div class="farrow">➜</div>
+    <div class="fbox"><span class="tag off">OFF-CHAIN · reputation.py</span><b>2. Judge each hospital</b><small>Compare every update with the group median. Score direction and size, then update a running trust value.</small></div>
+    <div class="farrow">➜</div>
+    <div class="fbox"><span class="tag off">OFF-CHAIN · aggregation.py</span><b>3. Combine</b><small>Average the trusted updates into the new global model. Untrusted hospitals are skipped.</small></div>
+    <div class="farrow">➜</div>
+    <div class="fbox"><span class="tag on">ON-CHAIN · server.py → contracts</span><b>4. Record and enforce</b><small>Write trust and accept/reject to the contracts; slash the stake of hospitals that stay untrusted.</small></div>
+  </div>
+  <div class="row"><b>Look inside a round:</b>
+    <input type="range" id="brainround" min="0" value="0" oninput="drawBrain(+this.value)"><span id="brainlbl"></span></div>
+  <table class="brain" id="brain"><thead><tr><th>Hospital</th><th>Agrees with the group? <small>(cosine)</small></th><th>Update size vs median</th><th>Score this round</th><th>Trust now <small>(| = cutoff)</small></th><th>Verdict</th></tr></thead><tbody></tbody></table>
+  <div class="formula" id="formula"></div>
+  <p class="lead" style="margin:6px 0 0">In words: an update that points the same way as the group and has a normal size scores high. A poisoned update points the other way, so its cosine is negative or low and its score collapses. Trust is a running average, so one bad round hurts a little and repeated bad rounds sink a hospital below the cutoff.</p>
+</section>
+
+<section>
+  <div class="row"><div><h2>3. The ledger: every round is linked to the one before it</h2>
+  <p class="lead" style="margin:0">Each block stores the model's fingerprint (hash) and its parent's. Change history anywhere and the links break.</p></div>
+  <div style="margin-left:auto"><button class="alt" onclick="renderChain()">Replay</button></div></div>
+  <div class="chainwrap"><div class="chain" id="chain"></div></div>
+  <div class="legend"><span><i style="background:var(--ok)"></i>hospital accepted</span><span><i style="background:var(--coral)"></i>hospital rejected (not trusted this round)</span></div>
+</section>
+
+<section>
+  <h2>4. Trust over time</h2>
+  <p class="lead" id="trustlead"></p>
+  <svg id="trust" viewBox="0 0 900 300" width="100%"></svg>
+  <div class="legend" id="trustlegend"></div>
+</section>
+
+<div class="grid2">
+<section>
+  <h2>5. What it costs (gas per transaction)</h2>
+  <p class="lead">Only 32-byte fingerprints go on-chain, never model weights, so cost does not grow with model size.</p>
+  <div id="gas"></div>
+</section>
+<section>
+  <h2>6. Independent audit</h2>
+  <p class="lead">An auditor that trusts nobody rebuilds the history from the chain's event log and checks five properties.</p>
+  <div id="checks"></div>
+  <div class="row" style="margin-top:12px">
+    <button class="danger" id="tbtn" onclick="tamper()">Tamper with a stored model</button>
+    <button class="alt" id="rbtn" onclick="restore()" style="display:none">Restore the file</button>
+  </div>
+  <div id="tmsg"></div>
+</section>
+</div>
+
+<section>
+  <h2>7. Attacking the smart contracts</h2>
+  <p class="lead">These calls were sent to the real contracts. The chain itself refuses them.</p>
+  <table id="attempts"><thead><tr><th>Attack</th><th>Outcome</th></tr></thead><tbody></tbody></table>
+</section>
+
+<section>
+  <h2>8. Who took part</h2>
+  <table id="hosp"><thead><tr><th>Hospital</th><th>Images</th><th>Blockchain address</th><th>Status at the end</th></tr></thead><tbody></tbody></table>
+</section>
+
+<footer id="foot"></footer>
+</main>
+
+<script>
+const D = {"scoring": [{"round": 0, "cutoff": 0.5123, "hospitals": {"hospital_00": {"cosine": 0.6562, "ratio": 1.2007, "score": 0.6004, "trust": 0.5301, "accepted": true}, "hospital_01": {"cosine": 0.5979, "ratio": 0.9117, "score": 0.5803, "trust": 0.5241, "accepted": true}, "hospital_02": {"cosine": 0.6784, "ratio": 1.0769, "score": 0.6341, "trust": 0.5402, "accepted": true}, "hospital_03": {"cosine": 0.6763, "ratio": 1.4636, "score": 0.5771, "trust": 0.5231, "accepted": true}, "hospital_04": {"cosine": 0.8053, "ratio": 0.4587, "score": 0.5731, "trust": 0.5219, "accepted": true}, "hospital_05": {"cosine": -0.6501, "ratio": 1.0189, "score": 0.0671, "trust": 0.3701, "accepted": false}, "hospital_06": {"cosine": -0.5337, "ratio": 0.7107, "score": 0.0773, "trust": 0.3732, "accepted": false}, "hospital_07": {"cosine": 0.8006, "ratio": 0.48, "score": 0.5788, "trust": 0.5237, "accepted": true}, "hospital_08": {"cosine": 0.5912, "ratio": 0.9811, "score": 0.5888, "trust": 0.5266, "accepted": true}, "hospital_09": {"cosine": -0.5721, "ratio": 1.3768, "score": 0.0719, "trust": 0.3716, "accepted": false}}}, {"round": 1, "cutoff": 0.4492, "hospitals": {"hospital_00": {"cosine": 0.4555, "ratio": 1.4044, "score": 0.5871, "trust": 0.5472, "accepted": true}, "hospital_01": {"cosine": 0.2761, "ratio": 0.8139, "score": 0.4147, "trust": 0.4913, "accepted": true}, "hospital_02": {"cosine": 0.4209, "ratio": 0.9841, "score": 0.6076, "trust": 0.5605, "accepted": true}, "hospital_03": {"cosine": 0.4709, "ratio": 1.5189, "score": 0.5884, "trust": 0.5427, "accepted": true}, "hospital_04": {"cosine": 0.5057, "ratio": 0.32, "score": 0.5003, "trust": 0.5154, "accepted": true}, "hospital_05": {"cosine": -0.2191, "ratio": 1.0159, "score": 0.0874, "trust": 0.2853, "accepted": false}, "hospital_06": {"cosine": -0.1576, "ratio": 0.6734, "score": 0.0973, "trust": 0.2904, "accepted": false}, "hospital_07": {"cosine": 0.4295, "ratio": 0.6423, "score": 0.5434, "trust": 0.5296, "accepted": true}, "hospital_08": {"cosine": 0.4614, "ratio": 1.1563, "score": 0.6286, "trust": 0.5572, "accepted": true}, "hospital_09": {"cosine": -0.3658, "ratio": 1.5604, "score": 0.0449, "trust": 0.2736, "accepted": false}}}, {"round": 2, "cutoff": 0.4143, "hospitals": {"hospital_00": {"cosine": 0.3243, "ratio": 1.3027, "score": 0.6213, "trust": 0.5694, "accepted": true}, "hospital_01": {"cosine": 0.2568, "ratio": 1.0057, "score": 0.584, "trust": 0.5191, "accepted": true}, "hospital_02": {"cosine": 0.3029, "ratio": 1.0011, "score": 0.6453, "trust": 0.5859, "accepted": true}, "hospital_03": {"cosine": 0.3756, "ratio": 1.2965, "score": 0.6784, "trust": 0.5834, "accepted": true}, "hospital_04": {"cosine": 0.2525, "ratio": 0.2838, "score": 0.397, "trust": 0.4799, "accepted": true}, "hospital_05": {"cosine": -0.0506, "ratio": 0.8995, "score": 0.2163, "trust": 0.2646, "accepted": false}, "hospital_06": {"cosine": 0.0228, "ratio": 0.5591, "score": 0.2454, "trust": 0.2769, "accepted": false}, "hospital_07": {"cosine": 0.3248, "ratio": 0.6139, "score": 0.5815, "trust": 0.5451, "accepted": true}, "hospital_08": {"cosine": 0.3454, "ratio": 0.9989, "score": 0.6981, "trust": 0.5995, "accepted": true}, "hospital_09": {"cosine": -0.1762, "ratio": 1.6078, "score": 0.1185, "trust": 0.227, "accepted": false}}}, {"round": 3, "cutoff": 0.4168, "hospitals": {"hospital_00": {"cosine": 0.2292, "ratio": 1.6214, "score": 0.5324, "trust": 0.5583, "accepted": true}, "hospital_01": {"cosine": 0.2544, "ratio": 0.9662, "score": 0.6356, "trust": 0.5541, "accepted": true}, "hospital_02": {"cosine": 0.261, "ratio": 1.0575, "score": 0.6383, "trust": 0.6016, "accepted": true}, "hospital_03": {"cosine": 0.3331, "ratio": 1.202, "score": 0.682, "trust": 0.613, "accepted": true}, "hospital_04": {"cosine": 0.1027, "ratio": 0.3162, "score": 0.3379, "trust": 0.4373, "accepted": true}, "hospital_05": {"cosine": 0.0039, "ratio": 0.9442, "score": 0.3681, "trust": 0.2957, "accepted": false}, "hospital_06": {"cosine": 0.0639, "ratio": 0.5689, "score": 0.368, "trust": 0.3042, "accepted": false}, "hospital_07": {"cosine": 0.2293, "ratio": 0.722, "score": 0.5584, "trust": 0.5491, "accepted": true}, "hospital_08": {"cosine": 0.2576, "ratio": 1.0338, "score": 0.6392, "trust": 0.6114, "accepted": true}, "hospital_09": {"cosine": -0.1167, "ratio": 1.5132, "score": 0.236, "trust": 0.2297, "accepted": false}}}, {"round": 4, "cutoff": 0.2848, "hospitals": {"hospital_00": {"cosine": 0.4321, "ratio": 1.2562, "score": 0.5962, "trust": 0.5697, "accepted": true}, "hospital_01": {"cosine": -0.0759, "ratio": 0.9316, "score": 0.3475, "trust": 0.4921, "accepted": true}, "hospital_02": {"cosine": 0.1185, "ratio": 1.0355, "score": 0.4544, "trust": 0.5575, "accepted": true}, "hospital_03": {"cosine": 0.4427, "ratio": 1.0, "score": 0.6443, "trust": 0.6224, "accepted": true}, "hospital_04": {"cosine": 0.123, "ratio": 0.3018, "score": 0.3223, "trust": 0.4028, "accepted": true}, "hospital_07": {"cosine": 0.3912, "ratio": 0.6951, "score": 0.5519, "trust": 0.55, "accepted": true}, "hospital_08": {"cosine": 0.5202, "ratio": 1.0267, "score": 0.6805, "trust": 0.6321, "accepted": true}}}, {"round": 5, "cutoff": 0.2606, "hospitals": {"hospital_00": {"cosine": 0.4042, "ratio": 1.3282, "score": 0.6534, "trust": 0.5948, "accepted": true}, "hospital_01": {"cosine": 0.0367, "ratio": 1.2026, "score": 0.4545, "trust": 0.4808, "accepted": true}, "hospital_02": {"cosine": 0.2107, "ratio": 1.1941, "score": 0.5626, "trust": 0.559, "accepted": true}, "hospital_03": {"cosine": 0.3598, "ratio": 0.9961, "score": 0.6851, "trust": 0.6412, "accepted": true}, "hospital_04": {"cosine": 0.2048, "ratio": 0.3752, "score": 0.4393, "trust": 0.4138, "accepted": true}, "hospital_07": {"cosine": 0.2455, "ratio": 0.6346, "score": 0.5371, "trust": 0.5461, "accepted": true}, "hospital_08": {"cosine": 0.4122, "ratio": 1.0, "score": 0.716, "trust": 0.6573, "accepted": true}}}, {"round": 6, "cutoff": 0.2297, "hospitals": {"hospital_00": {"cosine": 0.3448, "ratio": 1.4633, "score": 0.6043, "trust": 0.5977, "accepted": true}, "hospital_01": {"cosine": -0.0395, "ratio": 1.0, "score": 0.3742, "trust": 0.4488, "accepted": true}, "hospital_02": {"cosine": 0.1711, "ratio": 1.0654, "score": 0.5297, "trust": 0.5502, "accepted": true}, "hospital_03": {"cosine": 0.3285, "ratio": 0.929, "score": 0.6507, "trust": 0.644, "accepted": true}, "hospital_04": {"cosine": 0.1733, "ratio": 0.3577, "score": 0.3979, "trust": 0.409, "accepted": true}, "hospital_07": {"cosine": 0.2647, "ratio": 0.7659, "score": 0.5682, "trust": 0.5527, "accepted": true}, "hospital_08": {"cosine": 0.3876, "ratio": 1.086, "score": 0.6914, "trust": 0.6675, "accepted": true}}}, {"round": 7, "cutoff": 0.2018, "hospitals": {"hospital_00": {"cosine": 0.2589, "ratio": 1.208, "score": 0.5816, "trust": 0.5929, "accepted": true}, "hospital_01": {"cosine": 0.0459, "ratio": 1.1391, "score": 0.4382, "trust": 0.4456, "accepted": true}, "hospital_02": {"cosine": 0.1453, "ratio": 1.1913, "score": 0.5031, "trust": 0.5361, "accepted": true}, "hospital_03": {"cosine": 0.3575, "ratio": 0.8793, "score": 0.6599, "trust": 0.6488, "accepted": true}, "hospital_04": {"cosine": 0.0995, "ratio": 0.3492, "score": 0.3615, "trust": 0.3947, "accepted": true}, "hospital_07": {"cosine": 0.2632, "ratio": 0.7267, "score": 0.5622, "trust": 0.5556, "accepted": true}, "hospital_08": {"cosine": 0.3376, "ratio": 1.0, "score": 0.6722, "trust": 0.6689, "accepted": true}}}], "beta": 0.7, "alpha_cos": 0.7, "generated": "27 Oct 2026, 11:37", "chain": {"block_height": 1051, "chain_id": 31337, "transactions": 182, "contracts": {"ParticipantRegistry": "0x64f5219563e28EeBAAd91Ca8D31fa3b36621FD4f", "FLOrchestrator": "0x1757a98c1333B9dc8D408b194B2279b5AFDF70Cc", "IncentiveToken": "0x6484EB0792c646A4827638Fc1B6F20461418eB00"}}, "hospitals": [{"id": "hospital_00", "address": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8", "samples": 389, "attacker": false, "active": true}, {"id": "hospital_01", "address": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC", "samples": 259, "attacker": false, "active": true}, {"id": "hospital_02", "address": "0x90F79bf6EB2c4f870365E785982E1f101E93b906", "samples": 247, "attacker": false, "active": true}, {"id": "hospital_03", "address": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65", "samples": 502, "attacker": false, "active": true}, {"id": "hospital_04", "address": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc", "samples": 24, "attacker": false, "active": true}, {"id": "hospital_05", "address": "0x976EA74026E726554dB657fA54763abd0C3a0aa9", "samples": 169, "attacker": true, "active": false}, {"id": "hospital_06", "address": "0x14dC79964da2C08b23698B3D3cc7Ca32193d9955", "samples": 50, "attacker": true, "active": false}, {"id": "hospital_07", "address": "0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f", "samples": 50, "attacker": false, "active": true}, {"id": "hospital_08", "address": "0xa0Ee7A142d267C1f36714E4a8F75612F20a79720", "samples": 223, "attacker": false, "active": true}, {"id": "hospital_09", "address": "0xBcd4042DE499D14e55001CcbB24a551F3b954096", "samples": 487, "attacker": true, "active": false}], "attack_from_round": 0, "tamper_round": 3, "rounds": [{"index": 0, "block": 899, "hash": "0x9f8c0949370818be8b504c3c7a74a33a574cb643f3c3f9b0edd119fbc7fcdca3", "parent": "0x0000000000000000000000000000000000000000000000000000000000000000", "cid": "bafyb592e150242b5e6e693bf804375e0e3dc2b98980ab13592c09d4", "accepted": ["hospital_00", "hospital_01", "hospital_02", "hospital_03", "hospital_04", "hospital_07", "hospital_08"], "rejected": ["hospital_05", "hospital_06", "hospital_09"], "weights": {"hospital_00": 2306, "hospital_01": 1518, "hospital_02": 1492, "hospital_03": 2937, "hospital_04": 140, "hospital_07": 293, "hospital_08": 1313}, "accuracy": 0.7617}, {"index": 1, "block": 925, "hash": "0x0d1b910ab592253dcc38287028fc0761464c85060185950687651fa3f4e5713f", "parent": "0x9f8c0949370818be8b504c3c7a74a33a574cb643f3c3f9b0edd119fbc7fcdca3", "cid": "bafy0c1838084197673c9465620151a63f2e7eca166d09caaca868ec", "accepted": ["hospital_00", "hospital_01", "hospital_02", "hospital_03", "hospital_04", "hospital_07", "hospital_08"], "rejected": ["hospital_05", "hospital_06", "hospital_09"], "weights": {"hospital_00": 2329, "hospital_01": 1392, "hospital_02": 1514, "hospital_03": 2981, "hospital_04": 135, "hospital_07": 290, "hospital_08": 1359}, "accuracy": 0.9067}, {"index": 2, "block": 951, "hash": "0x275b8bf413d7cde778a12fd3dfa494c24e88a0a6b184dca413c1797cab4b4ed9", "parent": "0x0d1b910ab592253dcc38287028fc0761464c85060185950687651fa3f4e5713f", "cid": "bafy3a40ec5144bd1855b4466f11557b998140c5a3564d5d4ee6872d", "accepted": ["hospital_00", "hospital_01", "hospital_02", "hospital_03", "hospital_04", "hospital_07", "hospital_08"], "rejected": ["hospital_05", "hospital_06", "hospital_09"], "weights": {"hospital_00": 2293, "hospital_01": 1392, "hospital_02": 1498, "hospital_03": 3032, "hospital_04": 119, "hospital_07": 282, "hospital_08": 1384}, "accuracy": 0.925}, {"index": 3, "block": 977, "hash": "0xd2f2d0ff1697e9f3d54914426075f053a61e3bcdf8f4c958c4c6b202e041bc5b", "parent": "0x275b8bf413d7cde778a12fd3dfa494c24e88a0a6b184dca413c1797cab4b4ed9", "cid": "bafyaf109985cb0dc80e5622973e5ffc8e20b39ac22966037787523f", "accepted": ["hospital_00", "hospital_01", "hospital_02", "hospital_03", "hospital_04", "hospital_07", "hospital_08"], "rejected": ["hospital_05", "hospital_06", "hospital_09"], "weights": {"hospital_00": 2191, "hospital_01": 1448, "hospital_02": 1499, "hospital_03": 3104, "hospital_04": 106, "hospital_07": 277, "hospital_08": 1375}, "accuracy": 0.9417}, {"index": 4, "block": 997, "hash": "0xc988f309a5e16022f757b2489e40fbd7ce8f707e4172a728318301320425b8a8", "parent": "0xd2f2d0ff1697e9f3d54914426075f053a61e3bcdf8f4c958c4c6b202e041bc5b", "cid": "bafy70817dacc398c2c9efc0e6c0e006c6008e908a0503081721c32b", "accepted": ["hospital_00", "hospital_01", "hospital_02", "hospital_03", "hospital_04", "hospital_07", "hospital_08"], "rejected": [], "weights": {"hospital_00": 2268, "hospital_01": 1304, "hospital_02": 1409, "hospital_03": 3197, "hospital_04": 99, "hospital_07": 281, "hospital_08": 1442}, "accuracy": 0.9433}, {"index": 5, "block": 1014, "hash": "0x363aaec025c833cf29b0e4b331fbc41ccf3c4b0d05266114d5631124a68be66c", "parent": "0xc988f309a5e16022f757b2489e40fbd7ce8f707e4172a728318301320425b8a8", "cid": "bafyfefdc65f514667478f5e8623f1048ea4c5b86031735831fc2344", "accepted": ["hospital_00", "hospital_01", "hospital_02", "hospital_03", "hospital_04", "hospital_07", "hospital_08"], "rejected": [], "weights": {"hospital_00": 2315, "hospital_01": 1246, "hospital_02": 1381, "hospital_03": 3220, "hospital_04": 99, "hospital_07": 273, "hospital_08": 1466}, "accuracy": 0.9483}, {"index": 6, "block": 1031, "hash": "0x36d05fbd282e8638468fc420f8dd770e578c2623095e76cba8955d6b8fb2c3c7", "parent": "0x363aaec025c833cf29b0e4b331fbc41ccf3c4b0d05266114d5631124a68be66c", "cid": "bafy0d4fe350c399c7843e1e5536e7ee0083a635867770fdcc84eea5", "accepted": ["hospital_00", "hospital_01", "hospital_02", "hospital_03", "hospital_04", "hospital_07", "hospital_08"], "rejected": [], "weights": {"hospital_00": 2338, "hospital_01": 1169, "hospital_02": 1367, "hospital_03": 3252, "hospital_04": 99, "hospital_07": 278, "hospital_08": 1497}, "accuracy": 0.96}, {"index": 7, "block": 1048, "hash": "0x56b9bea06bfe3f09f31e61b0b77d80e6ff6f3392a300a942f7b742889961457c", "parent": "0x36d05fbd282e8638468fc420f8dd770e578c2623095e76cba8955d6b8fb2c3c7", "cid": "bafy422441b885529fd72c7d8760860f7f0349709e3fc6d731c64648", "accepted": ["hospital_00", "hospital_01", "hospital_02", "hospital_03", "hospital_04", "hospital_07", "hospital_08"], "rejected": [], "weights": {"hospital_00": 2328, "hospital_01": 1165, "hospital_02": 1337, "hospital_03": 3288, "hospital_04": 96, "hospital_07": 280, "hospital_08": 1506}, "accuracy": 0.9617}], "reputation": {"hospital_00": [0.5301, 0.5472, 0.5694, 0.5583, 0.5697, 0.5948, 0.5977, 0.5929], "hospital_01": [0.5241, 0.4913, 0.5191, 0.5541, 0.4921, 0.4808, 0.4488, 0.4456], "hospital_02": [0.5402, 0.5605, 0.5859, 0.6016, 0.5575, 0.559, 0.5502, 0.5361], "hospital_03": [0.5231, 0.5427, 0.5834, 0.613, 0.6224, 0.6412, 0.644, 0.6488], "hospital_04": [0.5219, 0.5154, 0.4799, 0.4373, 0.4028, 0.4138, 0.409, 0.3947], "hospital_05": [0.3701, 0.2853, 0.2646, 0.2957, 0.2957, 0.2957, 0.2957, 0.2957], "hospital_06": [0.3732, 0.2904, 0.2769, 0.3042, 0.3042, 0.3042, 0.3042, 0.3042], "hospital_07": [0.5237, 0.5296, 0.5451, 0.5491, 0.55, 0.5461, 0.5527, 0.5556], "hospital_08": [0.5266, 0.5572, 0.5995, 0.6114, 0.6321, 0.6573, 0.6675, 0.6689], "hospital_09": [0.3716, 0.2736, 0.227, 0.2297, 0.2297, 0.2297, 0.2297, 0.2297]}, "gas": {"registerParticipant": {"calls": 10, "mean": 165128}, "startRound": {"calls": 8, "mean": 118964}, "submitUpdate": {"calls": 68, "mean": 220544}, "updateReputation": {"calls": 68, "mean": 33705}, "finalizeRound": {"calls": 8, "mean": 199395}, "slash": {"calls": 12, "mean": 35044}, "distributeRewards": {"calls": 8, "mean": 128958}}, "audit": {"passed": true, "rounds_checked": 8, "artifacts_verified": 8, "lineage_ok": true, "tampered": {"passed": false, "messages": ["C1 round 3: stored artifact hashes to 0x5b43fa4ccbb6... but chain committed 0xd2f2d0ff1697..."]}, "restored_passed": true}, "attempts": [{"attack": "A stranger tries to start a round", "result": "REJECTED: not admin", "blocked": true}, {"attack": "Admin tries to re-finalise an already finalised round (rewrite history)", "result": "REJECTED: round not open", "blocked": true}, {"attack": "A hospital submits twice in the same round (to double its weight)", "result": "REJECTED: duplicate submission", "blocked": true}, {"attack": "Aggregator finalises with weights that do not sum to 1", "result": "REJECTED: weights must sum to 1", "blocked": true}, {"attack": "Aggregator 'accepts' a hospital that never submitted", "result": "REJECTED: accepted a non-submitter", "blocked": true}, {"attack": "hospital_05 (stake burned, banned) tries to submit again", "result": "REJECTED: inactive participant", "blocked": true}]};
+const $ = id => document.getElementById(id);
+const short = h => h && h.length > 14 ? h.slice(0,8) + "…" + h.slice(-6) : h;
+const COLORS = ["#60a5fa","#34d399","#fbbf24","#fb7185","#c084fc"];
+const hospColor = {}; let ai=0, hi=0; const REDS=["#fb7185","#f43f5e","#fda4af"], OKS=["#60a5fa","#34d399","#fbbf24","#c084fc","#2dd4bf","#93c5fd","#a7f3d0"];
+D.hospitals.forEach(h=>{hospColor[h.id] = h.attacker ? REDS[ai++%3] : OKS[hi++%7];});
+
+// tiles
+const tl = [["Blocks mined", D.chain.block_height],["Transactions sent", D.chain.transactions],
+            ["Rounds finalised", D.rounds.length],["Smart contracts", 3]];
+$("tiles").innerHTML = tl.map(t=>`<div class="tile"><b>${t[1]}</b><small>${t[0]}</small></div>`).join("");
+
+// chain
+function renderChain(){
+  const el = $("chain"); el.innerHTML = "";
+  D.rounds.forEach((r,i)=>{
+    if(i>0){
+      const l = document.createElement("div"); l.className="link"; l.style.animationDelay=(i*0.35-0.17)+"s";
+      l.innerHTML = '<svg viewBox="0 0 46 20"><path d="M2 10 H38 M32 4 L40 10 L32 16" stroke="#2dd4bf" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+      el.appendChild(l);
+    }
+    const b = document.createElement("div"); b.className="block"; b.style.animationDelay=(i*0.35)+"s";
+    const linkOk = i===0 || r.parent === D.rounds[i-1].hash;
+    b.innerHTML = `<h3>Round ${r.index}<small>block ${r.block}</small></h3>
+      <div class="lbl">model fingerprint</div><div class="hash" title="${r.hash}">${short(r.hash)}</div>
+      <div class="lbl">parent fingerprint ${linkOk ? "✓ matches" : "✗ MISMATCH"}</div><div class="hash" title="${r.parent}">${i===0 ? "genesis (none)" : short(r.parent)}</div>
+      <div class="lbl">accuracy</div><div>${(r.accuracy*100).toFixed(1)}%</div>
+      <div class="lbl">hospitals</div><div>${r.accepted.map(h=>`<span class="chip ok" title="weight ${(r.weights[h]/100).toFixed(1)}%">${h.replace("hospital_","H")}</span>`).join("")}${r.rejected.map(h=>`<span class="chip bad">${h.replace("hospital_","H")} ✗</span>`).join("")}</div>`;
+    el.appendChild(b);
+  });
+}
+renderChain();
+
+
+// python brain
+(function(){
+  const sl=$("brainround"); sl.max=D.scoring.length-1; sl.value=1<D.scoring.length?1:0;
+  const beta=D.beta, a=D.alpha_cos;
+  $("formula").innerHTML = `score = (direction score) ^ ${a} × (size score) ^ ${(1-a).toFixed(1)}<br>trust = ${beta} × old trust + ${(1-beta).toFixed(1)} × score<br>cutoff = median(trust) − 1.5 × spread(trust)   (moves with the group)`;
+  window.drawBrain=function(r){
+    const row=D.scoring[r]; $("brainlbl").textContent=` Round ${row.round}   ·   trust cutoff ${row.cutoff.toFixed(2)}`;
+    const body=$("brain").querySelector("tbody"); body.innerHTML="";
+    D.hospitals.forEach(h=>{
+      const v=row.hospitals[h.id]; const tr=document.createElement("tr");
+      if(!v){ tr.innerHTML=`<td><span class="chip ${h.attacker?"bad":"ok"}">${h.id.replace("hospital_","H")}</span></td><td colspan="5" class="addr">no update: banned earlier, stake burned</td>`; body.appendChild(tr); return; }
+      const cw=Math.max(0,v.cosine)*100, neg=v.cosine<0.2;
+      tr.innerHTML=`<td><span class="chip ${h.attacker?"bad":"ok"}">${h.id.replace("hospital_","H")}</span>${h.attacker?'<span class="val">attacker</span>':""}</td>
+        <td><div class="mini"><div style="width:${cw}%;background:${neg?"var(--coral)":"var(--teal)"}"></div></div><span class="val">${v.cosine.toFixed(2)}</span></td>
+        <td><span class="val" style="margin:0">${v.ratio.toFixed(2)}×</span></td>
+        <td><div class="mini"><div style="width:${v.score*100}%;background:${v.score<0.25?"var(--coral)":"var(--blue)"}"></div></div><span class="val">${v.score.toFixed(2)}</span></td>
+        <td><div class="mini"><div style="width:${v.trust*100}%;background:${v.trust<row.cutoff?"var(--coral)":"var(--ok)"}"></div><span class="cut" style="left:${row.cutoff*100}%"></span></div><span class="val">${v.trust.toFixed(2)}</span></td>
+        <td><span class="chip ${v.accepted?"ok":"bad"}">${v.accepted?"accepted":"rejected"}</span></td>`;
+      body.appendChild(tr);
+    });
+  };
+  drawBrain(+sl.value);
+})();
+
+// trust chart
+(function(){
+  const W=900,H=300,L=44,R=14,T=14,B=30, svg=$("trust"), n=D.rounds.length;
+  const x=i=>L+(W-L-R)*(n===1?0:i/(n-1)), y=v=>T+(H-T-B)*(1-v);
+  let s="";
+  for(let g=0;g<=4;g++){const v=g/4; s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#26365a" stroke-width="1"/><text x="6" y="${y(v)+4}">${v.toFixed(2)}</text>`;}
+  for(let i=0;i<n;i++) s+=`<text x="${x(i)-3}" y="${H-8}">${i}</text>`;
+  s+=`<text x="${W/2-40}" y="${H}" >federated round</text>`;
+  const ax=x(D.attack_from_round);
+  s+=`<line x1="${ax}" x2="${ax}" y1="${T}" y2="${H-B}" stroke="#fbbf24" stroke-dasharray="5 4"/><text x="${ax+5}" y="${T+10}" style="fill:#fbbf24">attack ${D.attack_from_round===0?"present from round 0":"starts"}</text>`;
+  D.hospitals.forEach(h=>{
+    const ser = D.reputation[h.id]; let d="", started=false;
+    ser.forEach((v,i)=>{ if(v===null||v===undefined) return; d += (started?" L":"M")+x(i)+" "+y(v); started=true; });
+    s+=`<path d="${d}" fill="none" stroke="${hospColor[h.id]}" stroke-width="${h.attacker?3:2}" stroke-linejoin="round"/>`;
+  });
+  svg.innerHTML=s;
+  $("trustlegend").innerHTML = D.hospitals.map(h=>`<span><i style="background:${hospColor[h.id]}"></i>${h.id}${h.attacker?" (attacker)":""}</span>`).join("");
+  const atk = D.hospitals.filter(h=>h.attacker).map(h=>h.id.replace("hospital_","H")).join(", ");
+  $("trustlead").textContent = `Each hospital has a trust score between 0 and 1, updated every round. Hospitals ${atk} (red) send poisoned updates; their scores collapse while honest hospitals stay steady.`;
+})();
+
+// gas
+(function(){
+  const names={registerParticipant:"register hospital",startRound:"start round",submitUpdate:"submit update",updateReputation:"update reputation",finalizeRound:"finalize round",distributeRewards:"distribute rewards",slash:"slash stake"};
+  const items=Object.entries(D.gas).sort((a,b)=>b[1].mean-a[1].mean), max=Math.max(...items.map(i=>i[1].mean));
+  $("gas").innerHTML=items.map(([k,v])=>`<div class="bar"><span class="n">${names[k]||k}</span><div class="t"><div data-w="${(v.mean/max*100).toFixed(1)}"></div></div><b>${v.mean.toLocaleString()} gas</b></div>`).join("");
+  setTimeout(()=>document.querySelectorAll("#gas .t div").forEach(e=>e.style.width=e.dataset.w+"%"),150);
+})();
+
+// audit
+const CHECKS=[["C1","Hash integrity","Every stored model still matches the fingerprint written on-chain"],
+["C2","Lineage continuity","Each round's parent equals the previous round's model"],
+["C3","Submission validity","Every accepted hospital really submitted in that round"],
+["C4","Weight conservation","Accepted weights add up to 1, so nobody was silently favoured"],
+["C5","Reputation replay","Recomputing trust from the logged scores reproduces what was published"]];
+let tampered=false;
+function drawChecks(){
+  const A=D.audit;
+  const failed = tampered ? new Set(A.tampered.messages.map(m=>m.slice(0,2))) : new Set();
+  $("checks").innerHTML = CHECKS.map(c=>{const f=failed.has(c[0]);
+    return `<div class="check"><div class="id">${c[0]}</div><div class="d">${c[1]}<small>${c[2]}</small></div><span class="badge ${f?"fail":"pass"}">${f?"FAIL":"PASS"}</span></div>`}).join("")
+    + `<div class="lbl" style="margin-top:6px">verifyLineage() on the contract: <b style="color:var(--ok)">${A.lineage_ok}</b> &nbsp;·&nbsp; ${A.rounds_checked} rounds checked, ${A.artifacts_verified} stored models re-hashed</div>`;
+  $("tmsg").innerHTML = tampered ? A.tampered.messages.map(m=>`<div class="msg">${m}</div>`).join("") + `<div class="lbl">The blockchain record was never touched. The auditor caught the change by re-hashing the stored file.</div>` : "";
+  $("tbtn").style.display = tampered ? "none":"";
+  $("rbtn").style.display = tampered ? "":"none";
+}
+function tamper(){tampered=true;drawChecks();}
+function restore(){tampered=false;drawChecks();}
+drawChecks();
+
+// attempts
+$("attempts").querySelector("tbody").innerHTML = D.attempts.map(a=>`<tr><td>${a.attack}</td><td><span class="badge ${a.blocked?"pass":"fail"}">${a.blocked?"BLOCKED":"ALLOWED"}</span> <span class="addr">${a.result.replace("REJECTED: ","contract says: ")}</span></td></tr>`).join("");
+
+// hospitals
+$("hosp").querySelector("tbody").innerHTML = D.hospitals.map(h=>`<tr><td><span class="chip ${h.attacker?"bad":"ok"}">${h.id}</span></td><td>${h.samples.toLocaleString()}</td><td class="addr">${h.address}</td><td>${h.active?'<span class="badge pass">active</span>':'<span class="badge fail">banned (stake burned)</span>'}</td></tr>`).join("");
+
+$("foot").textContent = `Generated ${D.generated} from a real local Hardhat chain (chain id ${D.chain.chain_id}). ParticipantRegistry ${D.chain.contracts.ParticipantRegistry} · FLOrchestrator ${D.chain.contracts.FLOrchestrator} · IncentiveToken ${D.chain.contracts.IncentiveToken}`;
+</script>
+</body>
+</html>

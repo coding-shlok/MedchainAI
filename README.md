@@ -10,7 +10,7 @@ A production-ready framework combining federated learning, Byzantine-robust repu
 
 - **Binary Malignancy Classification:** 80.6% accuracy, 0.778 macro-F1 (EfficientNet-B0, 20 federated rounds)
 - **Fine-grained Diagnosis:** 71.5% accuracy on 8-class task (ResNet-18)
-- **Poisoning Detection:** 100% cumulative detection recall on synthetic benchmark; all malicious clients flagged in first participation round
+- **Poisoning Detection (synthetic benchmark only, 5 seeds, 30% sign-flip):** ever-flagged recall 1.00 ± 0.00, precision 0.74 ± 0.16. The reputation-weighted rule detects attackers but is not more accurate than FedAvg or norm-clipped FedAvg; no aggregation rule is uniformly best (see paper Table IV, `results/sweep_seeds/`)
 - **Gas Cost Validation:** Measured per-transaction costs on Hardhat EVM testbed confirm on-chain provenance is deployable at typical block gas limits
 
 ### Core Innovation
@@ -202,7 +202,7 @@ hardhat run scripts/measure-gas.js --network hardhat
 **Your Story:**
 1. **Problem:** Hospitals need collaborative AI but can't share patient data
 2. **Solution:** Federated learning + reputation-based defence + blockchain audit trail
-3. **Evidence:** Real results on ISIC 2019 (80.6% accuracy, 100% attack detection, measured gas costs)
+3. **Evidence:** Real results on ISIC 2019 (80.6% accuracy), attack detection on a synthetic benchmark (recall 1.00 over 5 seeds), measured gas costs
 4. **Honesty:** What still needs work (DP/attack joint evaluation, synthetic benchmark for now)
 
 **Key Differentiators:**
